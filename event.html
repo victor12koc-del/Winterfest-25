@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Details | Winter Fest 2025</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div id="snow-container"></div>
+
+    <nav class="glass-nav">
+        <div class="logo"><a href="index.html" style="text-decoration:none; color:inherit;">Winter Fest '25</a></div>
+        <ul class="nav-links">
+            <li><a href="index.html#home">Home</a></li>
+            <li><a href="index.html#events">Events</a></li>
+            <li><a href="index.html#guidelines">Guidelines</a></li>
+            <li><a href="index.html#map">Map</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero" style="min-height: 60vh; padding-top: 120px;">
+        <div class="hero-content">
+            <div id="event-icon-container" style="margin-bottom: 1rem;">
+                <!-- Icon will be injected here -->
+            </div>
+            <h1 id="event-title" class="title" style="font-size: 3rem;">Loading...</h1>
+            <p id="event-subtitle" class="subtitle" style="font-size: 1.5rem; opacity: 0.9;"></p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="glass-panel" style="max-width: 800px; margin: 0 auto;">
+            <div id="event-details">
+                <!-- Details injected via JS -->
+            </div>
+
+            <div style="margin-top: 3rem; text-align: center;">
+                <a href="https://forms.gle/4W7gjo2bjZ3DJEd16" target="_blank" class="register-btn">Register for
+                    Event</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Winter Fest Committee | XIME Kochi</p>
+    </footer>
+
+    <script src="events_data.js"></script>
+    <script>
+        // Snow effect (same as index)
+        function createSnowflake() {
+            const snowContainer = document.getElementById('snow-container');
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.innerHTML = '❄';
+            snowflake.style.left = Math.random() * 100 + 'vw';
+            snowflake.style.animationDuration = Math.random() * 3 + 2 + 's';
+            snowflake.style.opacity = Math.random();
+            snowflake.style.fontSize = Math.random() * 10 + 10 + 'px';
+            
+            snowContainer.appendChild(snowflake);
+            
+            setTimeout(() => {
+                snowflake.remove();
+            }, 5000);
+        }
+        setInterval(createSnowflake, 100);
+
+        // Load Event Data
+        const urlParams = new URLSearchParams(window.location.search);
+        const eventId = urlParams.get('id');
+
+        if (eventId && eventsData[eventId]) {
+            const data = eventsData[eventId];
+            
+            document.title = `${data.title} | Winter Fest 2025`;
+            document.getElementById('event-title').textContent = data.title;
+            document.getElementById('event-subtitle').textContent = data.subtitle || "";
+            
+            // Icon
+            const iconContainer = document.getElementById('event-icon-container');
+            const iconElement = document.createElement('i');
+            iconElement.setAttribute('data-lucide', data.icon);
+            iconElement.style.width = '64px';
+            iconElement.style.height = '64px';
+            iconContainer.appendChild(iconElement);
+
+            let detailsHtml = `<p style="font-size: 1.1rem; line-height: 1.8; margin-bottom: 2rem;">${data.description}</p>`;
+
+            if (data.categories) {
+                detailsHtml += `<h3 style="color: var(--accent-color); margin-bottom: 1rem;">Categories</h3><ul class="guidelines-list">`;
+                data.categories.forEach(cat => {
+                    detailsHtml += `<li><i data-lucide="tag"></i> ${cat}</li>`;
+                });
+                detailsHtml += `</ul><br>`;
+            }
+
+            if (data.rules) {
+                detailsHtml += `<h3 style="color: var(--accent-color); margin-bottom: 1rem;">Rules & Regulations</h3><ul class="guidelines-list">`;
+                data.rules.forEach(rule => {
+                    detailsHtml += `<li><i data-lucide="check-circle"></i> ${rule}</li>`;
+                });
+                detailsHtml += `</ul>`;
+            }
+
+            if (data.spoc) {
+                detailsHtml += `<div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <h4 style="color: var(--accent-color); margin-bottom: 0.5rem;">Student Co-ordinators</h4>`;
+                data.spoc.forEach(person => {
+                    detailsHtml += `<p>${person}</p>`;
+                });
+                detailsHtml += `</div>`;
+            }
+
+            document.getElementById('event-details').innerHTML = detailsHtml;
+            lucide.createIcons();
+        } else {
+            document.getElementById('event-title').textContent = "Event Not Found";
+            document.getElementById('event-details').innerHTML = "<p>Sorry, the event details could not be loaded.</p>";
+        }
+    </script>
+</body>
+
+</html>
